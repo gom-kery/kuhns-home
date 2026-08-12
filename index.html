@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuhn's Lab — Personal Projects & Automation Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---------------------------------------------------------
+     디자인 토큰
+     bg   : 잉크 네이비 (거의 검정에 가까운 남색)
+     brass: 놋쇠 앰버 — 완료/실행 포인트 컬러
+     loop : 청록 — "루프"를 상징하는 보조 포인트 컬러
+  --------------------------------------------------------- */
+  :root {
+    --bg: #12141b;
+    --bg-noise: #14161e;
+    --surface: #1b1e28;
+    --surface-hover: #212430;
+    --border: #2a2e3a;
+    --border-soft: #23262f;
+    --text: #eceef2;
+    --text-dim: #9498a6;
+    --text-faint: #5c6070;
+    --brass: #c99a4a;
+    --loop: #5fa8a0;
+    --planning: #c9a24a;
+    --paused: #8b8f9c;
+    --completed: #6f8fd6;
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(95,168,160,0.10), transparent),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  a { color: inherit; }
+
+  /* ---------------------------------------------------------
+     레이아웃 컨테이너
+  --------------------------------------------------------- */
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---------------------------------------------------------
+     헤더 — Kuhn's Lab 시그니처 마크
+  --------------------------------------------------------- */
+  header {
+    padding: 72px 0 56px;
+    text-align: center;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .loop-mark {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 22px;
+    display: block;
+  }
+
+  .loop-mark circle {
+    fill: none;
+    stroke: var(--loop);
+    stroke-width: 1.4;
+    stroke-dasharray: 4 6;
+    stroke-linecap: round;
+    animation: spin 18s linear infinite;
+    transform-origin: 50% 50%;
+  }
+
+  .loop-mark .core {
+    fill: var(--brass);
+    stroke: none;
+    animation: none;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  header h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(32px, 5vw, 44px);
+    letter-spacing: -0.02em;
+    margin: 0 0 10px;
+  }
+
+  header .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 0 0 18px;
+  }
+
+  header p.sub {
+    font-size: 15px;
+    color: var(--text-dim);
+    margin: 0;
+    font-weight: 400;
+  }
+
+  /* ---------------------------------------------------------
+     섹션 라벨
+  --------------------------------------------------------- */
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 56px 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-soft);
+  }
+
+  /* ---------------------------------------------------------
+     카드 그리드
+  --------------------------------------------------------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    padding-bottom: 40px;
+  }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--card-accent, var(--loop)), transparent 70%);
+    opacity: 0.7;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -16px rgba(0,0,0,0.55);
+    border-color: var(--border);
+    background: var(--surface-hover);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--card-accent, var(--loop));
+  }
+  .card-icon svg { width: 19px; height: 19px; }
+
+  .status-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    height: fit-content;
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dot-color, var(--loop));
+    flex-shrink: 0;
+  }
+  .status-badge.is-active .status-dot {
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(95,168,160,0.5); }
+    50% { box-shadow: 0 0 0 4px rgba(95,168,160,0); }
+  }
+
+  .card h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .card .desc {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    margin: 0;
+    flex-grow: 1;
+    line-height: 1.55;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .type-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+
+  .version-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--card-accent, var(--brass));
+  }
+
+  .card-btn {
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .card-btn:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: var(--card-accent, var(--loop));
+    transform: translateX(2px);
+  }
+
+  .card-btn svg {
+    width: 13px; height: 13px;
+    transition: transform 0.18s ease;
+  }
+  .card-btn:hover svg { transform: translateX(2px); }
+
+  /* ---------------------------------------------------------
+     Footer
+  --------------------------------------------------------- */
+  footer {
+    border-top: 1px solid var(--border-soft);
+    padding: 32px 0 48px;
+    text-align: center;
+  }
+  footer .foot-title {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin: 0 0 4px;
+  }
+  footer .foot-sub {
+    font-size: 12px;
+    color: var(--text-faint);
+    margin: 0;
+  }
+
+  /* ---------------------------------------------------------
+     Toast — "준비 중입니다" 안내
+  --------------------------------------------------------- */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%) translateY(12px);
+    background: #22252f;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13.5px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px -12px rgba(0,0,0,0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 100;
+    font-family: var(--font-body);
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 키보드 포커스 표시 */
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--loop);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <svg class="loop-mark" viewBox="0 0 46 46" aria-hidden="true">
+      <circle cx="23" cy="23" r="19"></circle>
+      <circle class="core" cx="23" cy="23" r="3.4"></circle>
+    </svg>
+    <p class="eyebrow">Personal Project Archive</p>
+    <h1>Kuhn's Lab</h1>
+    <p class="sub">Personal Projects &amp; Automation Tools</p>
+  </header>
+
+  <p class="section-label">Projects</p>
+  <div class="grid" id="project-grid">
+    <!-- 카드는 script.js 영역의 projects 데이터로부터 자동 생성됩니다 -->
+  </div>
+
+  <footer>
+    <p class="foot-title">Personal Project Archive</p>
+    <p class="foot-sub">Built for small tools, experiments and automation.</p>
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite">준비 중입니다</div>
+
+<script>
+/* =============================================================
+   DATA — 여기에 프로젝트를 추가/수정하세요.
+   새 프로젝트를 추가하려면 이 배열에 객체 하나만 더 넣으면 됩니다.
+   url이 "#" 이거나 비어 있으면 클릭 시 "준비 중입니다" 안내가 표시됩니다.
+   icon은 아래 ICONS 객체에 정의된 key 중 하나를 사용하거나
+   새로운 SVG를 ICONS에 추가해서 지정할 수 있습니다.
+   accent는 카드 상단 라인 / 아이콘 / 버전 텍스트에 쓰이는 포인트 컬러입니다.
+============================================================= */
+const projects = [
+  {
+    title: "Netflix Auto Skip",
+    description: "넷플릭스 오프닝, 크레딧 및 다음 에피소드 동작을 자동화하는 Tampermonkey 스크립트",
+    type: "Tampermonkey",
+    version: "v2.7.4.3",
+    status: "Active",
+    url: "#",
+    icon: "play",
+    accent: "#c99a4a"
+  },
+  {
+    title: "Naver Webtoon Smart Navigator",
+    description: "모바일 네이버 웹툰의 이전·다음화 이동과 탐색 편의를 개선하는 Tampermonkey 자동화 도구",
+    type: "Tampermonkey",
+    version: "v1.8.6",
+    status: "Active",
+    url: "#",
+    icon: "nav",
+    accent: "#c99a4a"
+  },
+  {
+    title: "Recipe Note",
+    description: "베이킹 레시피의 재료, 배율, 제작 과정, 사진 및 회고를 관리하는 웹 기반 레시피 노트",
+    type: "Web App",
+    version: "1.0.0",
+    status: "Active",
+    url: "https://recipenotes.vercel.app/",
+    icon: "book",
+    accent: "#5fa8a0"
+  },
+  {
+    title: "Project Dashboard",
+    description: "개인 개발 프로젝트의 버전, 변경 내역 및 파일 이력을 한눈에 관리하기 위한 프로젝트 대시보드",
+    type: "Web App",
+    version: "Prototype",
+    status: "Planning",
+    url: "#",
+    icon: "chart",
+    accent: "#6f8fd6"
+  }
+];
+
+/* 상태별 표시 컬러 */
+const STATUS_COLORS = {
+  Active: "#5fa8a0",
+  Planning: "#c9a24a",
+  Paused: "#8b8f9c",
+  Completed: "#6f8fd6"
+};
+
+/* 아이콘 라이브러리 (외부 라이브러리 없이 인라인 SVG로 관리) */
+const ICONS = {
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M10 9.5v5l4-2.5-4-2.5z" fill="currentColor" stroke="none"></path><path d="M8 21h8"></path></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5v-13z"></path><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H12v16h6.5a1.5 1.5 0 0 0 1.5-1.5v-13z"></path></svg>',
+  nav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6"></path><path d="M15 6l6 6-6 6"></path></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M12 20V4"></path><path d="M20 20v-7"></path></svg>'
+};
+
+const externalLinkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>';
+
+/* 카드가 실제 링크를 아직 갖지 않았는지 판단 */
+function hasNoUrl(url) {
+  return !url || url.trim() === "" || url.trim() === "#";
+}
+
+/* 카드 DOM 생성 */
+function renderProjects() {
+  const grid = document.getElementById("project-grid");
+  grid.innerHTML = "";
+
+  projects.forEach((p) => {
+    const noUrl = hasNoUrl(p.url);
+    const statusColor = STATUS_COLORS[p.status] || "#8b8f9c";
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.setProperty("--card-accent", p.accent || "#5fa8a0");
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-icon">${ICONS[p.icon] || ICONS.play}</div>
+        <span class="status-badge ${p.status === "Active" ? "is-active" : ""}">
+          <span class="status-dot" style="--dot-color:${statusColor}"></span>
+          ${p.status}
+        </span>
+      </div>
+      <h3>${p.title}</h3>
+      <p class="desc">${p.description}</p>
+      <div class="card-meta">
+        <span class="type-badge">${p.type}</span>
+        <span class="version-tag">${p.version}</span>
+      </div>
+      <a class="card-btn" href="${noUrl ? "#" : p.url}" ${noUrl ? "" : 'target="_blank" rel="noopener noreferrer"'} data-nourl="${noUrl}">
+        프로젝트 보기 ${externalLinkIcon}
+      </a>
+    `;
+
+    grid.appendChild(card);
+  });
+
+  /* 링크가 없는 카드는 클릭 시 이동 대신 토스트 안내 */
+  grid.querySelectorAll('.card-btn[data-nourl="true"]').forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      showToast("준비 중입니다");
+    });
+  });
+}
+
+/* 하단 토스트 안내 */
+let toastTimer = null;
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+renderProjects();
+</script>
+
+</body>
+</html>
